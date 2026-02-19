@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Najmul — Engineering the Intelligent World</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=IBM+Plex+Mono:wght@300;400;500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --cream:#f5f0e8; --cream2:#ece5d6; --parch:#e2d9c5;
+  --charcoal:#1a1814; --ink:#2d2a25; --muted:#8a8070;
+  --amber:#d4840a; --amber2:#f0a030; --rust:#c44b2b; --teal:#2a7a6f;
+  --card:#ffffff; --border:rgba(26,24,20,0.1); --border2:rgba(26,24,20,0.06);
+  --shadow:0 2px 20px rgba(26,24,20,0.08); --shadow2:0 12px 60px rgba(26,24,20,0.15);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--cream);color:var(--ink);font-family:'Syne',sans-serif;overflow-x:hidden;cursor:none;}
+::selection{background:var(--amber);color:#fff;}
+
+/* CURSOR */
+#cur-dot{position:fixed;width:8px;height:8px;background:var(--amber);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:transform .15s,width .3s,height .3s;}
+#cur-ring{position:fixed;width:36px;height:36px;border:1.5px solid var(--charcoal);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:width .4s cubic-bezier(.23,1,.32,1),height .4s cubic-bezier(.23,1,.32,1),border-color .3s;opacity:.35;}
+body.hov #cur-ring{width:56px;height:56px;opacity:.6;border-color:var(--amber);}
+body.hov #cur-dot{transform:translate(-50%,-50%) scale(0);}
+
+/* SPOTLIGHT */
+#spl{position:fixed;inset:0;pointer-events:none;z-index:1;}
+
+/* NOISE */
+body::before{content:'';position:fixed;inset:0;z-index:3;pointer-events:none;opacity:.025;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");background-size:200px;}
+
+/* REVEAL */
+.rv{opacity:0;transform:translateY(32px);transition:opacity .8s cubic-bezier(.23,1,.32,1),transform .8s cubic-bezier(.23,1,.32,1);}
+.rv.up{opacity:1;transform:none;}
+.rvl{opacity:0;transform:translateX(-32px);transition:opacity .8s cubic-bezier(.23,1,.32,1),transform .8s cubic-bezier(.23,1,.32,1);}
+.rvl.up{opacity:1;transform:none;}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:20px 52px;background:rgba(245,240,232,.88);backdrop-filter:blur(20px);border-bottom:1px solid var(--border2);}
+.nav-logo{font-family:'DM Serif Display',serif;font-size:1.3rem;letter-spacing:.02em;color:var(--charcoal);}
+.nav-logo em{color:var(--amber);font-style:italic;}
+.nav-links{display:flex;gap:36px;list-style:none;}
+.nav-links a{font-family:'IBM Plex Mono',monospace;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);text-decoration:none;position:relative;transition:color .25s;}
+.nav-links a::after{content:'';position:absolute;bottom:-3px;left:0;height:1px;width:0;background:var(--amber);transition:width .3s;}
+.nav-links a:hover{color:var(--charcoal);}
+.nav-links a:hover::after{width:100%;}
+.nav-cta{font-family:'IBM Plex Mono',monospace;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;padding:10px 24px;background:var(--charcoal);color:var(--cream);border:none;cursor:none;transition:all .3s;text-decoration:none;display:inline-block;}
+.nav-cta:hover{background:var(--amber);}
+
+/* HERO */
+#hero{min-height:100vh;padding:130px 52px 80px;display:grid;grid-template-rows:1fr auto;position:relative;overflow:hidden;}
+.hero-bg-text{position:absolute;top:50%;left:-10px;transform:translateY(-50%);font-family:'DM Serif Display',serif;font-size:clamp(120px,22vw,260px);color:transparent;-webkit-text-stroke:1px rgba(26,24,20,.055);line-height:1;pointer-events:none;user-select:none;white-space:nowrap;z-index:0;animation:driftT 20s ease-in-out infinite alternate;}
+@keyframes driftT{from{letter-spacing:-.02em;}to{letter-spacing:.04em;}}
+.hero-content{position:relative;z-index:2;}
+.hero-eyebrow{font-family:'IBM Plex Mono',monospace;font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:var(--amber);margin-bottom:28px;display:flex;align-items:center;gap:12px;opacity:0;animation:sIn .8s .2s ease forwards;}
+.hero-eyebrow::before{content:'';width:40px;height:1px;background:var(--amber);}
+.hero-name{font-family:'DM Serif Display',serif;font-size:clamp(56px,10vw,120px);line-height:.92;letter-spacing:-.02em;color:var(--charcoal);margin-bottom:16px;opacity:0;animation:sIn .9s .35s ease forwards;}
+.hero-name em{font-style:italic;color:var(--amber);display:inline-block;animation:iF 6s ease-in-out infinite;}
+@keyframes iF{0%,100%{transform:skewX(-1deg);}50%{transform:skewX(1deg);}}
+.hero-role{font-family:'IBM Plex Mono',monospace;font-size:clamp(.85rem,1.5vw,1.05rem);letter-spacing:.08em;color:var(--muted);margin-bottom:52px;text-transform:uppercase;opacity:0;animation:sIn .9s .5s ease forwards;}
+.hero-desc{max-width:520px;font-size:clamp(1rem,1.5vw,1.15rem);line-height:1.75;color:var(--ink);margin-bottom:44px;opacity:0;animation:sIn .9s .65s ease forwards;}
+.hero-btns{display:flex;gap:16px;flex-wrap:wrap;opacity:0;animation:sIn .9s .8s ease forwards;}
+.btn-fill{font-family:'IBM Plex Mono',monospace;font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;padding:16px 36px;background:var(--charcoal);color:var(--cream);text-decoration:none;transition:all .35s;display:inline-block;position:relative;overflow:hidden;}
+.btn-fill::before{content:'';position:absolute;inset:0;background:var(--amber);transform:scaleX(0);transform-origin:left;transition:transform .35s cubic-bezier(.23,1,.32,1);}
+.btn-fill:hover::before{transform:scaleX(1);}
+.btn-fill span{position:relative;z-index:1;}
+.btn-line{font-family:'IBM Plex Mono',monospace;font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;padding:16px 36px;border:1.5px solid var(--charcoal);color:var(--charcoal);text-decoration:none;transition:all .3s;display:inline-block;}
+.btn-line:hover{border-color:var(--amber);color:var(--amber);}
+.hero-bottom{display:flex;justify-content:space-between;align-items:flex-end;position:relative;z-index:2;padding-top:60px;border-top:1px solid var(--border);}
+.hero-stats{display:flex;gap:52px;}
+.h-snum{font-family:'DM Serif Display',serif;font-size:2.8rem;color:var(--charcoal);display:block;line-height:1;}
+.h-slbl{font-family:'IBM Plex Mono',monospace;font-size:.62rem;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);margin-top:4px;}
+.hero-scroll{font-family:'IBM Plex Mono',monospace;font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:10px;}
+.scroll-line{width:1px;height:60px;background:var(--muted);animation:scL 2s ease-in-out infinite;transform-origin:top;}
+@keyframes scL{0%,100%{opacity:1;}50%{opacity:.3;transform:scaleY(.5);}}
+
+/* SECTION SHARED */
+.slbl{font-family:'IBM Plex Mono',monospace;font-size:.65rem;letter-spacing:.25em;text-transform:uppercase;color:var(--amber);margin-bottom:14px;display:block;}
+.stitle{font-family:'DM Serif Display',serif;font-size:clamp(2rem,4.5vw,3.4rem);color:var(--charcoal);line-height:1.1;letter-spacing:-.02em;}
+.stitle em{font-style:italic;color:var(--amber);}
+
+/* ABOUT BENTO */
+#about{padding:120px 52px;background:var(--cream);}
+.about-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr;grid-template-rows:auto auto;gap:16px;max-width:1200px;margin:60px auto 0;}
+.bento{background:var(--card);border:1px solid var(--border2);padding:36px;border-radius:4px;transition:transform .4s cubic-bezier(.23,1,.32,1),box-shadow .4s;position:relative;overflow:hidden;}
+.bento:hover{transform:translateY(-4px);box-shadow:var(--shadow2);}
+.bento::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(212,132,10,.03) 0%,transparent 60%);pointer-events:none;}
+.bento-bio{grid-column:1;grid-row:1/3;padding:48px;}
+.bento-bio h2{font-family:'DM Serif Display',serif;font-size:clamp(1.6rem,3vw,2.4rem);color:var(--charcoal);line-height:1.2;margin-bottom:20px;}
+.bento-bio h2 em{font-style:italic;color:var(--amber);}
+.bento-bio p{color:var(--muted);line-height:1.8;font-size:.98rem;margin-bottom:14px;}
+.bento-bio p strong{color:var(--ink);font-weight:600;}
+.bento-pcb{grid-column:2;grid-row:1;background:var(--charcoal);overflow:hidden;padding:0;min-height:200px;}
+.bento-pcb canvas{width:100%;height:100%;display:block;}
+.bento-status{grid-column:3;grid-row:1;}
+.bento-status .slbl{margin-bottom:18px;}
+.status-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border2);font-size:.88rem;color:var(--ink);}
+.status-item:last-child{border-bottom:none;}
+.sdot{width:8px;height:8px;border-radius:50%;flex-shrink:0;animation:pulse 2s ease infinite;}
+.sdot.green{background:#4caf50;box-shadow:0 0 8px rgba(76,175,80,.5);}
+.sdot.amber{background:var(--amber2);box-shadow:0 0 8px rgba(240,160,48,.5);}
+.sdot.teal{background:var(--teal);box-shadow:0 0 8px rgba(42,122,111,.5);}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.35;}}
+.bento-quote{grid-column:2;grid-row:2;background:var(--amber);}
+.bento-quote blockquote{font-family:'DM Serif Display',serif;font-size:1.3rem;color:#fff;line-height:1.5;font-style:italic;}
+.bento-quote blockquote::before{content:'\201C';font-size:3rem;line-height:0;vertical-align:-.5rem;margin-right:4px;opacity:.6;}
+.bento-loc{grid-column:3;grid-row:2;}
+.loc-tag{font-family:'IBM Plex Mono',monospace;font-size:.65rem;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:10px;}
+.loc-name{font-family:'DM Serif Display',serif;font-size:1.6rem;color:var(--charcoal);}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:20px;}
+.chip{font-family:'IBM Plex Mono',monospace;font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;padding:5px 12px;border:1px solid var(--border);color:var(--muted);transition:all .25s;}
+.chip:hover{border-color:var(--amber);color:var(--amber);background:rgba(212,132,10,.04);}
+
+/* SKILLS */
+#skills{padding:120px 0;background:var(--charcoal);overflow:hidden;}
+.sk-head{padding:0 52px;margin-bottom:56px;}
+.sk-head .slbl{color:rgba(245,240,232,.3);}
+.sk-head .stitle{color:var(--cream);}
+.sk-head .stitle em{color:var(--amber2);}
+.sk-wrap{mask-image:linear-gradient(90deg,transparent,black 80px,black calc(100% - 80px),transparent);}
+.sk-track{display:flex;gap:16px;animation:tScroll 30s linear infinite;width:max-content;padding:0 52px;}
+.sk-track:hover{animation-play-state:paused;}
+@keyframes tScroll{to{transform:translateX(-50%);}}
+.sk-card{background:rgba(245,240,232,.06);border:1px solid rgba(245,240,232,.08);border-radius:4px;padding:28px 32px;flex-shrink:0;width:240px;transition:all .35s;}
+.sk-card:hover{background:rgba(212,132,10,.12);border-color:rgba(212,132,10,.3);transform:translateY(-6px);}
+.sk-icon{font-size:1.8rem;margin-bottom:14px;display:block;}
+.sk-name{font-family:'Syne',sans-serif;font-weight:700;font-size:.95rem;color:var(--cream);margin-bottom:6px;}
+.sk-level{font-family:'IBM Plex Mono',monospace;font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:var(--amber2);}
+.sk-bar-bg{height:2px;background:rgba(245,240,232,.1);margin-top:14px;border-radius:2px;overflow:hidden;}
+.sk-bar{height:100%;background:var(--amber2);border-radius:2px;width:0;transition:width 1.2s cubic-bezier(.23,1,.32,1);}
+
+/* PROJECTS */
+#projects{padding:120px 52px;background:var(--cream2);}
+.proj-head{margin-bottom:60px;}
+.proj-grid{display:grid;grid-template-columns:1.6fr 1fr;gap:20px;max-width:1200px;}
+.proj-grid2{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;max-width:1200px;margin-top:20px;}
+.proj{background:var(--card);border:1px solid var(--border2);overflow:hidden;border-radius:4px;transition:transform .4s cubic-bezier(.23,1,.32,1),box-shadow .4s;}
+.proj:hover{transform:translateY(-6px);box-shadow:var(--shadow2);}
+.proj-feat{grid-row:1/3;}
+.pvis{position:relative;overflow:hidden;}
+.pvis canvas{width:100%;display:block;}
+.pvis-lbl{position:absolute;top:16px;left:16px;font-family:'IBM Plex Mono',monospace;font-size:.6rem;letter-spacing:.15em;text-transform:uppercase;color:rgba(255,255,255,.75);background:rgba(0,0,0,.4);padding:5px 12px;backdrop-filter:blur(6px);}
+.pbody{padding:28px 32px;}
+.pnum{font-family:'IBM Plex Mono',monospace;font-size:.6rem;letter-spacing:.2em;color:var(--amber);text-transform:uppercase;margin-bottom:10px;display:block;}
+.pbody h3{font-family:'DM Serif Display',serif;font-size:1.35rem;color:var(--charcoal);margin-bottom:10px;line-height:1.2;}
+.proj-feat .pbody h3{font-size:1.9rem;}
+.pbody p{color:var(--muted);font-size:.9rem;line-height:1.7;margin-bottom:20px;}
+.ptags{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px;}
+.ptag{font-family:'IBM Plex Mono',monospace;font-size:.58rem;letter-spacing:.1em;text-transform:uppercase;padding:4px 10px;background:var(--parch);color:var(--muted);border-radius:2px;}
+.parrow{font-family:'IBM Plex Mono',monospace;font-size:.68rem;letter-spacing:.15em;text-transform:uppercase;color:var(--charcoal);text-decoration:none;display:inline-flex;align-items:center;gap:8px;transition:gap .3s,color .3s;}
+.parrow:hover{gap:16px;color:var(--amber);}
+
+/* JOURNEY */
+#journey{padding:120px 52px;background:var(--cream);}
+.jinner{display:grid;grid-template-columns:1fr 1fr;gap:80px;max-width:1100px;}
+.jleft{position:sticky;top:120px;height:fit-content;}
+.jleft p{color:var(--muted);line-height:1.8;margin-top:24px;}
+.tl{padding-top:8px;}
+.tl-item{display:grid;grid-template-columns:60px 1fr;gap:24px;padding-bottom:52px;position:relative;}
+.tl-item::before{content:'';position:absolute;left:28px;top:44px;bottom:0;width:1px;background:var(--border);}
+.tl-item:last-child::before{display:none;}
+.tl-dot{width:56px;height:56px;border:1.5px solid var(--charcoal);display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0;background:var(--cream);position:relative;z-index:1;transition:all .3s;}
+.tl-item:hover .tl-dot{background:var(--amber);border-color:var(--amber);}
+.tl-content{padding-top:10px;}
+.tl-yr{font-family:'IBM Plex Mono',monospace;font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;color:var(--amber);margin-bottom:6px;display:block;}
+.tl-content h4{font-family:'Syne',sans-serif;font-weight:700;font-size:1.05rem;color:var(--charcoal);margin-bottom:8px;}
+.tl-content p{color:var(--muted);font-size:.9rem;line-height:1.7;}
+
+/* MARQUEE */
+#mq{padding:80px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);background:var(--cream);overflow:hidden;}
+.mq-track{display:flex;gap:0;animation:mScroll 22s linear infinite;width:max-content;}
+.mq-item{display:flex;align-items:center;gap:12px;padding:18px 32px;border-right:1px solid var(--border);font-family:'IBM Plex Mono',monospace;font-size:.8rem;letter-spacing:.08em;color:var(--muted);white-space:nowrap;transition:color .3s;}
+.mq-item:hover{color:var(--amber);}
+.mq-dot{width:6px;height:6px;border-radius:50%;background:var(--amber2);flex-shrink:0;}
+@keyframes mScroll{to{transform:translateX(-50%);}}
+
+/* CONTACT */
+#contact{padding:120px 52px;background:var(--charcoal);}
+.cinner{max-width:1100px;display:grid;grid-template-columns:1.2fr 1fr;gap:80px;align-items:start;}
+.cleft .slbl{color:rgba(245,240,232,.3);}
+.cleft .stitle{color:var(--cream);}
+.cleft .stitle em{color:var(--amber2);}
+.cleft p{color:rgba(245,240,232,.45);font-size:1rem;line-height:1.75;margin-top:20px;}
+.c-biglink{font-family:'DM Serif Display',serif;font-size:clamp(1.4rem,3vw,2rem);color:var(--amber2);text-decoration:none;display:block;margin-top:36px;border-bottom:1px solid rgba(240,160,48,.3);padding-bottom:16px;transition:all .3s;letter-spacing:-.01em;}
+.c-biglink:hover{color:#fff;border-color:#fff;padding-bottom:24px;}
+.cc-cards{display:flex;flex-direction:column;gap:14px;}
+.cc{display:flex;align-items:center;gap:18px;padding:20px 24px;background:rgba(245,240,232,.04);border:1px solid rgba(245,240,232,.08);border-radius:4px;text-decoration:none;transition:all .3s;}
+.cc:hover{background:rgba(212,132,10,.12);border-color:rgba(212,132,10,.3);transform:translateX(6px);}
+.cc-ico{font-size:1.3rem;}
+.cc-plat{font-family:'IBM Plex Mono',monospace;font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:rgba(245,240,232,.3);margin-bottom:3px;display:block;}
+.cc-handle{font-family:'Syne',sans-serif;font-size:.95rem;font-weight:600;color:var(--cream);}
+.cc-arr{margin-left:auto;color:rgba(245,240,232,.25);font-size:1.1rem;transition:.3s;}
+.cc:hover .cc-arr{color:var(--amber2);transform:translateX(4px);}
+.avail-wrap{display:inline-flex;align-items:center;gap:10px;font-family:'IBM Plex Mono',monospace;font-size:.65rem;letter-spacing:.15em;text-transform:uppercase;color:rgba(245,240,232,.45);margin-bottom:24px;}
+.av-dot{width:8px;height:8px;border-radius:50%;background:#4caf50;box-shadow:0 0 10px #4caf50;animation:pulse 2s ease infinite;}
+
+footer{background:var(--charcoal);border-top:1px solid rgba(245,240,232,.08);padding:28px 52px;display:flex;justify-content:space-between;align-items:center;}
+.f-logo{font-family:'DM Serif Display',serif;font-size:1.1rem;color:var(--cream);}
+.f-copy{font-family:'IBM Plex Mono',monospace;font-size:.62rem;letter-spacing:.12em;color:rgba(245,240,232,.25);text-transform:uppercase;}
+
+@keyframes sIn{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:none;}}
+
+@media(max-width:900px){
+  nav{padding:18px 24px;}
+  .nav-links,.nav-cta{display:none;}
+  #hero{padding:110px 24px 60px;}
+  .hero-stats{gap:28px;}
+  #about,#projects,#journey,#contact{padding-left:24px !important;padding-right:24px !important;}
+  .about-grid{grid-template-columns:1fr;}
+  .bento-pcb{min-height:160px;}
+  .proj-grid,.proj-grid2{grid-template-columns:1fr;}
+  .jinner{grid-template-columns:1fr;gap:40px;}
+  .jleft{position:static;}
+  .cinner{grid-template-columns:1fr;gap:48px;}
+  footer{flex-direction:column;gap:10px;text-align:center;}
+}
+</style>
+</head>
+<body>
+
+<div id="cur-dot"></div>
+<div id="cur-ring"></div>
+<div id="spl"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Najmul<em>.</em></div>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#projects">Work</a></li>
+    <li><a href="#journey">Journey</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <a href="mailto:najmul@email.com" class="nav-cta">Hire Me</a>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg-text">IoT</div>
+  <div class="hero-content">
+    <div class="hero-eyebrow">Diploma in Engineering · IoT & Automation</div>
+    <h1 class="hero-name">Najmul<br><em>Islam Bhuiyan </em></h1>
+    <p class="hero-role">IoT Architect · Embedded Systems · Automation Engineer</p>
+    <p class="hero-desc">I design intelligent systems that blur the line between hardware and software — building sensor networks, automation pipelines, and connected devices that think, respond, and adapt.</p>
+    <div class="hero-btns">
+      <a href="#projects" class="btn-fill"><span>View My Work</span></a>
+      <a href="#contact" class="btn-line">Get In Touch</a>
+    </div>
+  </div>
+  <div class="hero-bottom">
+    <div class="hero-stats">
+      <div><span class="h-snum" data-count="15">0</span><span class="h-slbl">IoT Projects</span></div>
+      <div><span class="h-snum" data-count="10">0</span><span class="h-slbl">Systems Built</span></div>
+      <div><span class="h-snum" data-count="3">0</span><span class="h-slbl">Years In</span></div>
+    </div>
+    <div class="hero-scroll"><div class="scroll-line"></div>Scroll</div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div>
+    <span class="slbl rv">Profile</span>
+    <h2 class="stitle rv">The Engineer<br>Behind the <em>Circuits</em></h2>
+  </div>
+  <div class="about-grid">
+    <div class="bento bento-bio rv">
+      <h2>Building the future of <em>connected</em> systems, one node at a time.</h2>
+      <p>I'm <strong>Najmul</strong> — a Diploma Engineering student with a deep specialisation in IoT architecture, embedded systems, and industrial automation. I live at the intersection of hardware creativity and software precision.</p>
+      <p>From programming bare-metal microcontrollers to orchestrating multi-node cloud dashboards, I engineer solutions that are both technically rigorous and practically meaningful.</p>
+      <div class="chips">
+        <span class="chip">Arduino</span><span class="chip">ESP32</span><span class="chip">Raspberry Pi</span>
+        <span class="chip">MQTT</span><span class="chip">Node-RED</span><span class="chip">Python</span>
+        <span class="chip">C / C++</span><span class="chip">LoRa</span><span class="chip">PCB Design</span>
+        <span class="chip">AWS IoT</span><span class="chip">OpenCV</span><span class="chip">KiCad</span>
+      </div>
+    </div>
+    <div class="bento bento-pcb rv"><canvas id="pcb-c"></canvas></div>
+    <div class="bento bento-status rv">
+      <span class="slbl">Current Status</span>
+      <div class="status-item"><span class="sdot green"></span>Diploma Engineering — Active</div>
+      <div class="status-item"><span class="sdot amber"></span>Industrial IoT Research</div>
+      <div class="status-item"><span class="sdot teal"></span>Edge AI Exploration</div>
+      <div class="status-item"><span class="sdot green"></span>Open to Collaborations</div>
+      <div class="status-item"><span class="sdot amber"></span>Smart Irrigation v2</div>
+    </div>
+    <div class="bento bento-quote rv">
+      <blockquote>The best interface is no interface — just a world that responds.</blockquote>
+    </div>
+    <div class="bento bento-loc rv">
+      <span class="loc-tag">Based in</span>
+      <div class="loc-name">Bangladesh</div>
+      <p style="color:var(--muted);font-size:.85rem;line-height:1.6;margin-top:10px;">Available for remote collaboration, freelance projects, and internship opportunities worldwide.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="sk-head">
+    <span class="slbl">Capabilities</span>
+    <h2 class="stitle">Engineering <em>Expertise</em></h2>
+  </div>
+  <div class="sk-wrap">
+    <div class="sk-track">
+      <div class="sk-card"><span class="sk-icon">🔌</span><div class="sk-name">IoT Architecture</div><div class="sk-level">Expert</div><div class="sk-bar-bg"><div class="sk-bar" data-w="92"></div></div></div>
+      <div class="sk-card"><span class="sk-icon">🤖</span><div class="sk-name">Robotics & Control</div><div class="sk-level">Advanced</div><div class="sk-bar-bg"><div class="sk-bar" data-w="82"></div></div></div>
+      <div class="sk-card"><span class="sk-icon">💻</span><div class="sk-name">Embedded C/C++</div><div class="sk-level">Advanced</div><div class="sk-bar-bg"><div class="sk-bar" data-w="88"></div></div></div>
+      <div class="sk-card"><span class="sk-icon">🐍</span><div class="sk-name">Python</div><div class="sk-level">Advanced</div><div class="sk-bar-bg"><div class="sk-bar" data-w="85"></div></div></div>
+      <div class="sk-card"><span class="sk-icon">📡</span><div class="sk-name">Wireless Protocols</div><div class="sk-level">Advanced</div><div class="sk-bar-bg"><div class="sk-bar" data-w="78"></div></div></div>
+      <div class="sk-card"><span class="sk-icon">☁️</span><div class="sk-name">Cloud & MQTT</div><div class="sk-level">Advanced</div><div class="sk-bar-bg"><div class="sk-bar" data-w="80"></div></div></div>
+      <div class="sk-card"><span class="sk-icon">⚡</span><div class="sk-name">PLC & Automation</div><div class="sk-level">Intermediate</div><div class="sk-bar-bg"><div class="sk-bar" data-w="70"></div></div></div>
+      <div class="sk-card"><span class="sk-icon">🛠️</span><div class="sk-name">PCB Design</div><div class="sk-level">Intermediate</div><div class="sk-bar-bg"><div class="sk-bar" data-w="75"></div></div></div>
+      <div class="sk-card"><span class="sk-icon">👁️</span><div class="sk-name">Computer Vision</div><div class="sk-level">Intermediate</div><div class="sk-bar-bg"><div class="sk-bar" data-w="68"></div></div></div>
+      <!-- duplicate for loop -->
+      <div class="sk-card"><span class="sk-icon">🔌</span><div class="sk-name">IoT Architecture</div><div class="sk-level">Expert</div><div class="sk-bar-bg"><div class="sk-bar" data-w="92"></div></div></div>
+      <div class="sk-card"><span class="sk-icon">🤖</span><div class="sk-name">Robotics & Control</div><div class="sk-level">Advanced</div><div class="sk-bar-bg"><div class="sk-bar" data-w="82"></div></div></div>
+      <div class="sk-card"><span class="sk-icon">💻</span><div class="sk-name">Embedded C/C++</div><div class="sk-level">Advanced</div><div class="sk-bar-bg"><div class="sk-bar" data-w="88"></div></div></div>
+      <div class="sk-card"><span class="sk-icon">🐍</span><div class="sk-name">Python</div><div class="sk-level">Advanced</div><div class="sk-bar-bg"><div class="sk-bar" data-w="85"></div></div></div>
+      <div class="sk-card"><span class="sk-icon">📡</span><div class="sk-name">Wireless Protocols</div><div class="sk-level">Advanced</div><div class="sk-bar-bg"><div class="sk-bar" data-w="78"></div></div></div>
+      <div class="sk-card"><span class="sk-icon">☁️</span><div class="sk-name">Cloud & MQTT</div><div class="sk-level">Advanced</div><div class="sk-bar-bg"><div class="sk-bar" data-w="80"></div></div></div>
+      <div class="sk-card"><span class="sk-icon">⚡</span><div class="sk-name">PLC & Automation</div><div class="sk-level">Intermediate</div><div class="sk-bar-bg"><div class="sk-bar" data-w="70"></div></div></div>
+      <div class="sk-card"><span class="sk-icon">🛠️</span><div class="sk-name">PCB Design</div><div class="sk-level">Intermediate</div><div class="sk-bar-bg"><div class="sk-bar" data-w="75"></div></div></div>
+      <div class="sk-card"><span class="sk-icon">👁️</span><div class="sk-name">Computer Vision</div><div class="sk-level">Intermediate</div><div class="sk-bar-bg"><div class="sk-bar" data-w="68"></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="proj-head">
+    <span class="slbl rv">Selected Work</span>
+    <h2 class="stitle rv">Projects That <em>Matter</em></h2>
+  </div>
+  <div class="proj-grid rv">
+    <div class="proj proj-feat">
+      <div class="pvis" style="height:300px;"><canvas class="pcanvas" data-s="warm" style="height:300px;"></canvas><div class="pvis-lbl">Smart Home · IoT</div></div>
+      <div class="pbody">
+        <span class="pnum">Project 01 — Featured</span>
+        <h3>Intelligent Home Automation Hub</h3>
+        <p>ESP32-based home ecosystem controlling 20+ appliances via voice, mobile app & gesture recognition. MQTT backbone, Node-RED dashboard, Google Home integration and custom OTA update system.</p>
+        <div class="ptags"><span class="ptag">ESP32</span><span class="ptag">MQTT</span><span class="ptag">Node-RED</span><span class="ptag">Flutter</span></div>
+        <a href="#" class="parrow">View Case Study <span>→</span></a>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:20px;">
+      <div class="proj">
+        <div class="pvis" style="height:140px;"><canvas class="pcanvas" data-s="cool" style="height:140px;"></canvas><div class="pvis-lbl">Robotics · CV</div></div>
+        <div class="pbody">
+          <span class="pnum">Project 02</span>
+          <h3>AI-Assisted Robot Arm</h3>
+          <p>6-DOF arm with OpenCV object detection — picks and sorts by colour and shape.</p>
+          <div class="ptags"><span class="ptag">Raspberry Pi</span><span class="ptag">OpenCV</span><span class="ptag">Python</span></div>
+          <a href="#" class="parrow">View <span>→</span></a>
+        </div>
+      </div>
+      <div class="proj">
+        <div class="pvis" style="height:140px;"><canvas class="pcanvas" data-s="teal" style="height:140px;"></canvas><div class="pvis-lbl">Industrial · LoRa</div></div>
+        <div class="pbody">
+          <span class="pnum">Project 03</span>
+          <h3>Factory Sensor Network</h3>
+          <p>25-node LoRa mesh monitoring temperature, gas & vibration with Telegram alerts.</p>
+          <div class="ptags"><span class="ptag">LoRa</span><span class="ptag">Arduino</span><span class="ptag">AWS IoT</span></div>
+          <a href="#" class="parrow">View <span>→</span></a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="proj-grid2 rv">
+    <div class="proj">
+      <div class="pvis" style="height:130px;"><canvas class="pcanvas" data-s="green" style="height:130px;"></canvas><div class="pvis-lbl">Agriculture</div></div>
+      <div class="pbody"><span class="pnum">Project 04</span><h3>Smart Irrigation</h3><p>Solar-powered controller with soil sensors. Cut water use by 40%.</p><div class="ptags"><span class="ptag">Arduino</span><span class="ptag">Solar</span></div><a href="#" class="parrow">View <span>→</span></a></div>
+    </div>
+    <div class="proj">
+      <div class="pvis" style="height:130px;"><canvas class="pcanvas" data-s="warm" style="height:130px;"></canvas><div class="pvis-lbl">Wearable · Health</div></div>
+      <div class="pbody"><span class="pnum">Project 05</span><h3>BioMonitor Wristband</h3><p>Pulse oximeter wearable with BLE sync to Flutter mobile app.</p><div class="ptags"><span class="ptag">ESP32</span><span class="ptag">BLE</span></div><a href="#" class="parrow">View <span>→</span></a></div>
+    </div>
+    <div class="proj">
+      <div class="pvis" style="height:130px;"><canvas class="pcanvas" data-s="cool" style="height:130px;"></canvas><div class="pvis-lbl">Security · Vision</div></div>
+      <div class="pbody"><span class="pnum">Project 06</span><h3>Smart Security Camera</h3><p>ESP32-CAM face recognition with encrypted stream & motion alerts.</p><div class="ptags"><span class="ptag">ESP32-CAM</span><span class="ptag">AES</span></div><a href="#" class="parrow">View <span>→</span></a></div>
+    </div>
+  </div>
+</section>
+
+<!-- JOURNEY -->
+<section id="journey">
+  <div class="jinner">
+    <div class="jleft rvl">
+      <span class="slbl">My Path</span>
+      <h2 class="stitle">A Story Told<br>in <em>Milestones</em></h2>
+      <p>From a single blinking LED to multi-node industrial sensor networks — every step has been a lesson in engineering, persistence, and curiosity.</p>
+    </div>
+    <div class="tl rv">
+      <div class="tl-item">
+        <div class="tl-dot">🎓</div>
+        <div class="tl-content"><span class="tl-yr">2022 — Enrolled</span><h4>Diploma Engineering Begins</h4><p>Joined an electronics & communication diploma programme. Built my first LED circuit in week one and knew immediately this was it.</p></div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot">⚡</div>
+        <div class="tl-content"><span class="tl-yr">2022 — First Build</span><h4>Arduino & Sensor Foundations</h4><p>Built a temperature-regulated fan — seeing "27.3°C" on the serial monitor was the moment automation became real for me.</p></div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot">📡</div>
+        <div class="tl-content"><span class="tl-yr">2023 — Going Connected</span><h4>IoT, MQTT & Cloud</h4><p>Mastered Node-RED, MQTT broker setup, and AWS IoT Core. First device-to-dashboard pipeline changed how I thought about systems.</p></div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot">🤖</div>
+        <div class="tl-content"><span class="tl-yr">2024 — Autonomous</span><h4>Robotics & Computer Vision</h4><p>Built a PID-controlled line follower, then leveled up to OpenCV on Raspberry Pi. Teaching machines to see became my obsession.</p></div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot">🏭</div>
+        <div class="tl-content"><span class="tl-yr">2025 — Now</span><h4>Industrial Automation & Edge AI</h4><p>Exploring PLC programming, SCADA systems, and TensorFlow Lite on microcontrollers. Bridging education and industry.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div id="mq">
+  <div class="mq-track">
+    <div class="mq-item"><span class="mq-dot"></span>Arduino</div><div class="mq-item"><span class="mq-dot"></span>ESP32</div><div class="mq-item"><span class="mq-dot"></span>Raspberry Pi</div><div class="mq-item"><span class="mq-dot"></span>MQTT</div><div class="mq-item"><span class="mq-dot"></span>Node-RED</div><div class="mq-item"><span class="mq-dot"></span>AWS IoT</div><div class="mq-item"><span class="mq-dot"></span>Python 3</div><div class="mq-item"><span class="mq-dot"></span>Embedded C++</div><div class="mq-item"><span class="mq-dot"></span>LoRa WAN</div><div class="mq-item"><span class="mq-dot"></span>Zigbee</div><div class="mq-item"><span class="mq-dot"></span>PCB Design</div><div class="mq-item"><span class="mq-dot"></span>KiCad</div>
+    <div class="mq-item"><span class="mq-dot"></span>Arduino</div><div class="mq-item"><span class="mq-dot"></span>ESP32</div><div class="mq-item"><span class="mq-dot"></span>Raspberry Pi</div><div class="mq-item"><span class="mq-dot"></span>MQTT</div><div class="mq-item"><span class="mq-dot"></span>Node-RED</div><div class="mq-item"><span class="mq-dot"></span>AWS IoT</div><div class="mq-item"><span class="mq-dot"></span>Python 3</div><div class="mq-item"><span class="mq-dot"></span>Embedded C++</div><div class="mq-item"><span class="mq-dot"></span>LoRa WAN</div><div class="mq-item"><span class="mq-dot"></span>Zigbee</div><div class="mq-item"><span class="mq-dot"></span>PCB Design</div><div class="mq-item"><span class="mq-dot"></span>KiCad</div>
+  </div>
+</div>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="cinner">
+    <div class="cleft rvl">
+      <div class="avail-wrap"><div class="av-dot"></div>Available for work</div>
+      <span class="slbl">Contact</span>
+      <h2 class="stitle">Let's Build<br>Something <em>Real</em></h2>
+      <p>Whether you have a project idea, a collaboration, or just want to talk IoT and engineering — my inbox is always open.</p>
+      <a href="mailto:najmul@email.com" class="c-biglink">najmul@email.com</a>
+    </div>
+    <div class="cc-cards rv">
+      <a href="#" class="cc"><span class="cc-ico">💼</span><div><span class="cc-plat">LinkedIn</span><span class="cc-handle">/in/najmul-Islam Bhuiyan </span></div><span class="cc-arr">→</span></a>
+      <a href="#" class="cc"><span class="cc-ico">🐙</span><div><span class="cc-plat">GitHub</span><span class="cc-handle">github.com/najmul</span></div><span class="cc-arr">→</span></a>
+      <a href="#" class="cc"><span class="cc-ico">✈️</span><div><span class="cc-plat">Telegram</span><span class="cc-handle">@najmul_iot</span></div><span class="cc-arr">→</span></a>
+      <a href="#" class="cc"><span class="cc-ico">🐦</span><div><span class="cc-plat">Twitter / X</span><span class="cc-handle">@najmul_builds</span></div><span class="cc-arr">→</span></a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="f-logo">Najmul.</div>
+  <div class="f-copy">© 2025 Najmul Islam Bhuiyan  · IoT Engineer · Bangladesh</div>
+</footer>
+
+<script>
+/* CURSOR */
+const dot=document.getElementById('cur-dot'),ring=document.getElementById('cur-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{
+  mx=e.clientX;my=e.clientY;
+  dot.style.left=mx+'px';dot.style.top=my+'px';
+  document.getElementById('spl').style.background=`radial-gradient(600px circle at ${mx}px ${my}px,rgba(212,132,10,.05),transparent 70%)`;
+});
+(function cl(){rx+=(mx-rx)*.14;ry+=(my-ry)*.14;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(cl);})();
+document.querySelectorAll('a,button,.bento,.proj,.sk-card,.cc,.chip').forEach(el=>{
+  el.addEventListener('mouseenter',()=>document.body.classList.add('hov'));
+  el.addEventListener('mouseleave',()=>document.body.classList.remove('hov'));
+});
+
+/* COUNT UP */
+function countUp(el,target){
+  let cur=0;const step=target/60;
+  const t=setInterval(()=>{cur=Math.min(cur+step,target);el.textContent=Math.floor(cur)+(target>5?'+':'');if(cur>=target)clearInterval(t);},16);
+}
+new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting&&e.target.dataset.count){countUp(e.target,+e.target.dataset.count);e.target.dataset.count='';}});
+},{threshold:.5}).observe(document.querySelector('#hero'));
+document.querySelectorAll('[data-count]').forEach(el=>{
+  new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){countUp(el,+el.dataset.count);el.dataset.count='';}});},{threshold:.5}).observe(el);
+});
+
+/* SCROLL REVEAL */
+new IntersectionObserver((entries)=>{
+  entries.forEach((e,i)=>{
+    if(e.isIntersecting){
+      setTimeout(()=>{e.target.classList.add('up');e.target.querySelectorAll('.sk-bar').forEach(b=>{b.style.width=(b.dataset.w||0)+'%';});},i*70);
+    }
+  });
+},{threshold:.1}).observe(document.body);
+const rvObs=new IntersectionObserver((entries)=>{
+  entries.forEach((entry,i)=>{
+    if(entry.isIntersecting){setTimeout(()=>{entry.target.classList.add('up');entry.target.querySelectorAll('.sk-bar').forEach(b=>{b.style.width=(b.dataset.w||0)+'%';});},i*60);}
+  });
+},{threshold:.1});
+document.querySelectorAll('.rv,.rvl').forEach(el=>rvObs.observe(el));
+
+/* PCB CANVAS */
+const pcb=document.getElementById('pcb-c');
+function setupPCB(){
+  pcb.width=pcb.parentElement.offsetWidth||300;
+  pcb.height=pcb.parentElement.offsetHeight||200;
+  const ctx=pcb.getContext('2d');
+  const nodes=[];
+  for(let r=0;r<8;r++)for(let c=0;c<12;c++){if(Math.random()>.25)nodes.push({x:14+c*(pcb.width-28)/11,y:14+r*(pcb.height-28)/7});}
+  const edges=[];
+  nodes.forEach((a,i)=>nodes.slice(i+1).forEach(b=>{if(Math.hypot(a.x-b.x,a.y-b.y)<80&&Math.random()>.5)edges.push({a,b});}));
+  const sigs=[];
+  setInterval(()=>{if(edges.length){const e=edges[Math.floor(Math.random()*edges.length)];sigs.push({ax:e.a.x,ay:e.a.y,bx:e.b.x,by:e.b.y,t:0,sp:.025});}},250);
+  function draw(){
+    ctx.fillStyle='#1a1814';ctx.fillRect(0,0,pcb.width,pcb.height);
+    edges.forEach(e=>{ctx.beginPath();ctx.moveTo(e.a.x,e.a.y);ctx.lineTo(e.b.x,e.b.y);ctx.strokeStyle='rgba(212,132,10,0.15)';ctx.lineWidth=1.5;ctx.stroke();});
+    nodes.forEach(n=>{ctx.beginPath();ctx.arc(n.x,n.y,3.5,0,Math.PI*2);ctx.fillStyle='rgba(212,132,10,0.5)';ctx.fill();ctx.beginPath();ctx.arc(n.x,n.y,6,0,Math.PI*2);ctx.strokeStyle='rgba(212,132,10,0.2)';ctx.lineWidth=1;ctx.stroke();});
+    for(let i=sigs.length-1;i>=0;i--){const s=sigs[i];s.t+=s.sp;if(s.t>=1){sigs.splice(i,1);continue;}const sx=s.ax+(s.bx-s.ax)*s.t,sy=s.ay+(s.by-s.ay)*s.t;ctx.beginPath();ctx.arc(sx,sy,4,0,Math.PI*2);ctx.fillStyle='#f0a030';ctx.shadowBlur=12;ctx.shadowColor='#f0a030';ctx.fill();ctx.shadowBlur=0;}
+    requestAnimationFrame(draw);
+  }draw();
+}
+setTimeout(setupPCB,100);
+
+/* PROJECT CANVASES */
+const schemes={warm:{c1:'#d4840a',c2:'#c44b2b'},cool:{c1:'#1a5080',c2:'#2a7a6f'},teal:{c1:'#2a7a6f',c2:'#2d8a50'},green:{c1:'#2d8a50',c2:'#d4840a'}};
+document.querySelectorAll('.pcanvas').forEach(canvas=>{
+  const sc=schemes[canvas.dataset.s]||schemes.warm;
+  const par=canvas.parentElement;
+  canvas.width=par.offsetWidth||400;canvas.height=par.offsetHeight||160;
+  const ctx=canvas.getContext('2d');
+  const pts=Array.from({length:20},()=>({x:Math.random()*canvas.width,y:Math.random()*canvas.height,vx:(Math.random()-.5)*.5,vy:(Math.random()-.5)*.5,r:Math.random()*2+1}));
+  let t=0;
+  function draw(){
+    t+=.015;ctx.fillStyle='rgba(26,24,20,0.25)';ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.beginPath();for(let x=0;x<canvas.width;x++){const y=canvas.height*.5+Math.sin(x*.03+t)*18+Math.sin(x*.07+t*1.4)*10;x===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}ctx.strokeStyle=sc.c1+'55';ctx.lineWidth=1.5;ctx.stroke();
+    ctx.beginPath();for(let x=0;x<canvas.width;x++){const y=canvas.height*.4+Math.sin(x*.05+t*.8+1)*12;x===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}ctx.strokeStyle=sc.c2+'33';ctx.lineWidth=1;ctx.stroke();
+    pts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>canvas.width)p.vx*=-1;if(p.y<0||p.y>canvas.height)p.vy*=-1;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle=sc.c1+'bb';ctx.shadowBlur=8;ctx.shadowColor=sc.c1;ctx.fill();ctx.shadowBlur=0;});
+    pts.forEach((a,i)=>pts.slice(i+1).forEach(b=>{const d=Math.hypot(a.x-b.x,a.y-b.y);if(d<90){ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.strokeStyle=sc.c1+Math.floor(40*(1-d/90)).toString(16).padStart(2,'0');ctx.lineWidth=.6;ctx.stroke();}}));
+    requestAnimationFrame(draw);
+  }draw();
+});
+</script>
+</body>
+</html>
